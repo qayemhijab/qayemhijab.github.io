@@ -3546,6 +3546,23 @@ html[dir="rtl"] .pp-tags { left: auto; right: 16px; }
 .pay-embed h2{font-family:"Cormorant Garamond",serif;color:#173F35;font-weight:600;margin:0 0 16px}
 .pay-embed iframe{width:100%;height:640px;border:1px solid #e6dfd0;border-radius:16px;background:#fff}
 .pay-embed-note{font-size:13px;color:#6b6b6b;margin-top:12px}
+/* ===== MOBILE FIXES ===== */
 @media (max-width: 760px) {
-  .main-nav { z-index: 50; box-shadow: 0 12px 24px rgba(0,0,0,.12); }
+  /* the menu must stay closed until the hamburger is tapped */
+  .main-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; z-index: 50; box-shadow: 0 12px 24px rgba(0,0,0,.12); }
+  .main-nav.open { display: flex; }
+  .main-nav a { width: 100%; padding: 14px 24px; }
+
+  /* header fits small phones */
+  .header-main { gap: 8px; padding: 10px 12px; }
+  .header-actions { gap: 12px; }
+  .brand { font-size: 1.45rem; letter-spacing: 0.08em; }
+  .lang-btn { gap: 2px; }
+
+  /* account card stays inside the screen */
+  .user-dropdown { position: fixed; top: 64px; left: 12px; right: 12px; inset-inline-end: 12px; width: auto; max-width: 380px; margin-inline-start: auto; }
+}
+@media (max-width: 400px) {
+  .brand { font-size: 1.25rem; }
+  .header-actions { gap: 9px; }
 }
