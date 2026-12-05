@@ -97,10 +97,21 @@ const menuToggle = document.getElementById("menuToggle");
 const mainNav = document.getElementById("mainNav");
 
 if (menuToggle && mainNav) {
-  menuToggle.addEventListener("click", () => {
+  const closeMenu = () => {
+    mainNav.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+  };
+  menuToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
     const isOpen = mainNav.classList.toggle("open");
     menuToggle.setAttribute("aria-expanded", isOpen);
   });
+  // tapping a link or anywhere else closes the menu
+  mainNav.addEventListener("click", closeMenu);
+  document.addEventListener("click", (e) => {
+    if (!mainNav.contains(e.target)) closeMenu();
+  });
+  window.addEventListener("resize", () => { if (window.innerWidth > 760) closeMenu(); });
 }
 
 // ---------- Product card (used on every page) ----------
