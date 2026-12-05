@@ -2791,7 +2791,9 @@ function countryLabel(c) {
       '<ul class="tx-items">' + items + "</ul>" + payBox +
       (o.notes ? '<div class="tx-notes">Note: ' + esc(o.notes) + "</div>" : "") +
       '<div class="tx-foot"><span>' + (place || "No address") + "</span><b>" +
-        (Number(o.shipping_cost) ? "<small>Shipping " + money(o.shipping_cost) + "</small> " : "") + money(o.total) + "</b></div></article>";
+        (Number(o.shipping_cost) ? "<small>Shipping " + money(o.shipping_cost) + "</small> " : "") + money(o.total) + "</b></div>" +
+      (role === "owner" ? '<div class="tx-pay-actions"><button type="button" class="set-btn danger" data-del="' + esc(o.id) + '">Delete order</button></div>' : "") +
+      "</article>";
   }
 
   function renderOrders() {
@@ -2834,6 +2836,15 @@ function countryLabel(c) {
       const r = await db.storage.from("payment-proofs").createSignedUrl(pf.dataset.proof, 300);
       if (r.error || !r.data) { if (w) w.close(); alert("Could not open the screenshot. " + (r.error ? r.error.message : "")); return; }
       if (w) w.location.href = r.data.signedUrl; else window.location.href = r.data.signedUrl;
+      return;
+    }
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      if (role !== "owner") return;
+      if (!window.confirm("Delete this order for good? This cannot be undone.")) return;
+      const dr = await db.from("orders").delete().eq("id", del.dataset.del).select();
+      if (dr.error || !dr.data || !dr.data.length) alert("Could not delete the order. " + (dr.error ? dr.error.message : "No permission."));
+      loadAll();
       return;
     }
     const b = e.target.closest("[data-pay]");
@@ -3471,7 +3482,6 @@ document.addEventListener("click", function (e) {
   const METHODS = [
     { id: "paymob_link", title: "Visa / Mastercard", sub: "Pay with your card on Paymob's secure page", online: false, egyptOnly: false, icon: ICONS.card, chips: true },
     { id: "card", title: "Visa / Mastercard", sub: "Pay securely online with your card", online: true, egyptOnly: false, icon: ICONS.card, chips: true },
-    { id: "wallet_online", title: "Mobile wallet", sub: "Vodafone Cash, Orange Cash, Etisalat Cash, WE Pay", online: true, egyptOnly: true, icon: ICONS.phone },
     { id: "instapay", title: "InstaPay", sub: "Send the amount from your InstaPay app", online: false, egyptOnly: true, icon: ICONS.bank },
     { id: "wallet_transfer", title: "Wallet transfer", sub: "Send to our mobile wallet number", online: false, egyptOnly: true, icon: ICONS.wallet }
   ];
