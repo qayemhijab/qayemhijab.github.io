@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | QAYEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-main">
+      <a href="index.html" class="brand">QAYEM</a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="women.html">Women</a>
+        <a href="men.html">Men</a>
+        <a href="kids_opn.html">Kids</a>
+        <a href="contact.html">Contact</a>
+        <a href="about_us.html">About Us</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#" id="searchBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        </a>
+        <a href="login.html" aria-label="Login">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        </a>
+        <a href="favorites.html" id="favLink" class="hide-mobile" aria-label="Favorites">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        </a>
+        <a href="bag.html" class="cart-link" aria-label="Cart">
+          <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span id="cartCount">0</span>
+        </a>
+        <div class="lang" id="langSwitch">
+          <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+            <span id="langCode">EN</span>
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <ul class="lang-menu" id="langMenu">
+            <li><button data-lang="en">English</button></li>
+            <li><button data-lang="ar">العربية</button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="admin">
+
+  <section class="ad-hero">
+    <div class="ad-hero-inner">
+      <div>
+        <p class="set-eyebrow">Admin dashboard</p>
+        <h1>QAYEM Control Panel</h1>
+        <p class="ad-sub">Manage your products and keep an eye on your shop.</p>
+      </div>
+      <div class="ad-chip"><span class="ad-dot"></span><span>Signed in as</span> <b id="adminName">Admin</b></div>
+    </div>
+
+    <div class="ad-stats">
+      <div class="ad-stat">
+        <i><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i>
+        <div><b id="stTotal">0</b><span>Products</span></div>
+      </div>
+      <div class="ad-stat">
+        <i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></i>
+        <div><b id="stSold">0</b><span>Sold out</span></div>
+      </div>
+      <div class="ad-stat">
+        <i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/></svg></i>
+        <div><b id="stCustomers">0</b><span>Customers</span></div>
+      </div>
+      <div class="ad-stat">
+        <i><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></i>
+        <div><b id="stOrders">0</b><span>Orders</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ad-layout">
+
+    <aside class="ad-form-col">
+      <div class="set-card ad-form">
+        <h2 id="pFormTitle">Add a product</h2>
+        <p class="set-desc">Fill in the details and upload a photo.</p>
+
+        <form id="pForm" novalidate>
+          <label class="ad-photo" for="pPhoto">
+            <img id="pImg" alt="" hidden>
+            <span id="pImgHint">
+              <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              Click to choose a photo
+            </span>
+            <input type="file" id="pPhoto" accept="image/*" hidden>
+          </label>
+
+          <p class="ad-label">Details</p>
+          <div class="set-grid">
+            <div class="field"><label for="pName">Name (English)</label><input type="text" id="pName"></div>
+            <div class="field"><label for="pNameAr">Name (Arabic)</label><input type="text" id="pNameAr" dir="rtl"></div>
+          </div>
+          <div class="set-grid">
+            <div class="field"><label for="pPrice">Price (EGP)</label><input type="number" id="pPrice" min="0" step="0.01"></div>
+            <div class="field"><label for="pCategory">Section</label>
+              <select id="pCategory">
+                <option value="women">Women</option>
+                <option value="men">Men</option>
+                <option value="kids">Kids</option>
+              </select>
+            </div>
+            <div class="field" id="pKidsWrap" hidden><label for="pKids">Kids section</label>
+              <select id="pKids">
+                <option value="girls">Girls</option>
+                <option value="boys">Boys</option>
+              </select>
+            </div>
+            <div class="field"><label for="pSub">Type</label><select id="pSub"></select></div>
+          </div>
+
+          <p class="ad-label">Description</p>
+          <div class="field"><label for="pDesc">Description (English)</label><textarea id="pDesc" rows="4"></textarea></div>
+          <div class="field"><label for="pDescAr">Description (Arabic)</label><textarea id="pDescAr" rows="4" dir="rtl"></textarea></div>
+
+          <p class="ad-label">Availability</p>
+          <label class="set-switch"><span><b>In stock</b><small>Turn off to show the product as sold out</small></span><input type="checkbox" id="pStock" checked></label>
+
+          <p class="auth-error" id="msgProduct"></p>
+          <div class="set-photo-btns ad-actions">
+            <button type="submit" class="set-btn" id="pSave">Save product</button>
+            <button type="button" class="set-btn ghost" id="pCancel" hidden>Cancel editing</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+
+    <section class="ad-list-col">
+      <div class="ad-toolbar">
+        <h2 class="adm-title">All products <span id="pCount"></span></h2>
+        <input type="search" id="pSearch" class="ad-search" placeholder="Search products...">
+      </div>
+
+      <div class="ad-pills" id="pFilters">
+        <button type="button" class="ad-pill active" data-sec="all">All</button>
+        <button type="button" class="ad-pill" data-sec="women">Women</button>
+        <button type="button" class="ad-pill" data-sec="men">Men</button>
+        <button type="button" class="ad-pill" data-sec="kids">Kids</button>
+      </div>
+
+      <div class="adm-grid" id="pList"></div>
+      <div class="ord-empty" id="pEmpty" hidden>
+        <h2>No products found</h2>
+        <p>Add a product with the form, or change your search.</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </div>
+    <div id="contact">
+      <h4>Contact</h4>
+      <p>qayemhijab1@gmail.com</p>
+      <p>+201012185500</p>
+
+      <div class="social">
+        <a href="https://t.me/Qayem_hijab" target="_blank" rel="noopener" aria-label="Telegram">
+          <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/byqayem?knvt=MWpieGVyM3czdGF1ag==" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
+        </a>
+        <a href="https://wa.me/+201012185500" target="_blank" rel="noopener" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l1.9-5.5A8.4 8.4 0 1 1 21 11.5z"/><path d="M9 8.5s0 2 2 4 4 2 4 2l1.200-1.300-1.800-1.200-.9.800c-.8-.3-1.600-1.100-1.900-1.900l.8-.9L11.200 7.700 9 8.500z"/></svg>
+        </a>
+        <a href="https://www.facebook.com/share/1N1M6ScGbz/" target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+        <a href="https://www.tiktok.com/@qayem.hijab?_r=1&_t=ZS-9BcfdiC9KIm" target="_blank" rel="noopener" aria-label="TikTok">
+          <svg viewBox="0 0 24 24"><path d="M16 3v10.500a4.500 4.500 0 1 1-4.500-4.500"/><path d="M16 3c0 2.500 2 4.500 4.500 4.500"/></svg>
+        </a>
+      </div>
+    </div>
+    <p class="footer-copy">&copy; 2026 QAYEM. All rights reserved.</p>
+  </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+</html>

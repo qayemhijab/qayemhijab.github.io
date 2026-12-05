@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forgot password | QAYEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-main">
+      <a href="index.html" class="brand">QAYEM</a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="women.html">Women</a>
+        <a href="men.html">Men</a>
+        <a href="kids_opn.html">Kids</a>
+        <a href="contact.html">Contact</a>
+        <a href="about_us.html">About Us</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#" id="searchBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        </a>
+        <a href="login.html" aria-label="Login">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        </a>
+        <a href="favorites.html" id="favLink" class="hide-mobile" aria-label="Favorites">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        </a>
+        <a href="bag.html" class="cart-link" aria-label="Cart">
+          <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span id="cartCount">0</span>
+        </a>
+        <div class="lang" id="langSwitch">
+          <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+            <span id="langCode">EN</span>
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <ul class="lang-menu" id="langMenu">
+            <li><button data-lang="en">English</button></li>
+            <li><button data-lang="ar">العربية</button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="settings sx">
+
+  <!-- ===== TOP: who you are ===== -->
+  <section class="sx-hero">
+    <div class="sx-hero-in">
+      <div class="sx-id">
+        <span class="sx-avatar" id="heroAvatar"></span>
+        <div class="sx-id-text">
+          <p class="sx-eyebrow">My account</p>
+          <h1 id="heroName"></h1>
+          <p class="sx-mail" id="heroMail"></p>
+          <div class="sx-badges">
+            <span class="sx-badge" id="heroSince"></span>
+            <span class="sx-badge gold" id="heroRole"></span>
+            <span class="sx-badge ok" id="heroVerified" hidden>Email verified</span>
+          </div>
+          <div class="sx-quick">
+            <a href="orders.html">My orders</a>
+            <a href="bag.html">My bag</a>
+            <a href="admin.html" id="heroAdmin" hidden>Admin panel</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sx-meter">
+        <div class="sx-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="heroRing" cx="60" cy="60" r="52"/></svg>
+          <b id="heroPct">0%</b>
+        </div>
+        <div class="sx-meter-text">
+          <h3>Profile completeness</h3>
+          <ul id="heroChecks">
+            <li data-k="name">Name</li>
+            <li data-k="phone">Phone</li>
+            <li data-k="address">Address</li>
+            <li data-k="photo">Photo</li>
+          </ul>
+          <small>Complete your profile for faster checkout.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sx-layout">
+
+    <!-- ===== LEFT MENU ===== -->
+    <nav class="sx-nav" id="setNav" aria-label="Settings">
+      <button type="button" class="set-tab active" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span><b>Profile</b><small>Name, phone and photo</small></span></button>
+      <button type="button" class="set-tab" data-tab="security"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>Security</b><small>Email and password</small></span></button>
+      <button type="button" class="set-tab" data-tab="address"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>Address</b><small>Where we deliver</small></span></button>
+      <button type="button" class="set-tab" data-tab="payment"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span><b>Payment</b><small>How you like to pay</small></span></button>
+      <button type="button" class="set-tab" data-tab="notify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg><span><b>Notifications</b><small>Messages you receive</small></span></button>
+      <button type="button" class="set-tab" data-tab="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span><b>Account</b><small>Language, data, sessions</small></span></button>
+    </nav>
+
+    <div class="sx-content">
+
+      <!-- ===== PROFILE ===== -->
+      <section class="set-panel active" id="tab-profile">
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Profile photo</h2><p>Your photo appears in the header and on your account.</p></header>
+          <div class="sx-photo">
+            <span class="sx-avatar big" id="setAvatar"></span>
+            <div class="sx-btns">
+              <button type="button" class="set-btn" id="setPhotoBtn">Change photo</button>
+              <button type="button" class="set-btn ghost" id="setPhotoRemove" hidden>Remove photo</button>
+              <input type="file" id="setPhotoInput" accept="image/*" hidden>
+            </div>
+          </div>
+        </div>
+
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Personal details</h2><p>We use these details for your orders and delivery.</p></header>
+          <form id="formProfile" novalidate>
+            <div class="sx-grid">
+              <label class="sx-f"><span>Full name</span><input type="text" id="setName" autocomplete="name"></label>
+              <div class="sx-f"><span>Phone number</span>
+                <div class="sx-phone">
+                  <select id="setDial" aria-label="Country code" autocomplete="off"></select>
+<input type="tel" id="setPhone" autocomplete="off" placeholder="1XXXXXXXXX" inputmode="tel">
+                </div>
+              </div>
+            </div>
+            <p class="sx-help">Choose your country code, then write your number. We use it to contact you about your delivery.</p>
+            <p class="auth-error" id="msgProfile"></p>
+            <button type="submit" class="set-btn">Save changes</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== SECURITY ===== -->
+      <section class="set-panel" id="tab-security">
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Security overview</h2><p>A quick look at how your account is protected.</p></header>
+          <ul class="sx-facts">
+            <li><span>Email status</span><b id="secVerified">—</b></li>
+            <li><span>Last sign-in</span><b id="secLast">—</b></li>
+            <li><span>Password</span><b>Protected</b></li>
+          </ul>
+        </div>
+
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Email address</h2><p>We will send a confirmation link to your new email. It changes after you confirm it.</p></header>
+          <form id="formEmail" novalidate>
+            <div class="sx-grid">
+              <label class="sx-f"><span>Current email</span><input type="email" id="setEmailNow" readonly></label>
+              <label class="sx-f"><span>New email</span><input type="email" id="setEmailNew" autocomplete="email"></label>
+            </div>
+            <p class="auth-error" id="msgEmail"></p>
+            <button type="submit" class="set-btn">Update email</button>
+          </form>
+        </div>
+
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Password</h2><p>Use at least 6 characters. A longer password with numbers and symbols is stronger.</p></header>
+          <form id="formPass" novalidate>
+            <div class="sx-grid">
+              <label class="sx-f"><span>New password</span><input type="password" id="setPass1" autocomplete="new-password"></label>
+              <label class="sx-f"><span>Confirm new password</span><input type="password" id="setPass2" autocomplete="new-password"></label>
+            </div>
+            <div class="strength" id="setStrength" data-level="0">
+              <div class="strength-bar"><i></i><i></i><i></i><i></i></div>
+              <small id="setStrengthText"></small>
+            </div>
+            <p class="auth-error" id="msgPass"></p>
+            <button type="submit" class="set-btn">Update password</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== ADDRESS (every country) ===== -->
+      <section class="set-panel" id="tab-address">
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Delivery address</h2><p>We deliver to Egypt and to many countries around the world.</p></header>
+          <form id="formAddress" novalidate>
+            <div class="sx-grid">
+              <label class="sx-f"><span>Country</span><select id="setCountry"></select></label>
+              <label class="sx-f"><span id="setRegionLabel">Governorate</span>
+                <select id="setGov"></select>
+                <input type="text" id="setState" autocomplete="address-level1" hidden>
+              </label>
+            </div>
+            <div class="sx-grid">
+              <label class="sx-f"><span>City / Area</span><input type="text" id="setCity" autocomplete="address-level2"></label>
+              <label class="sx-f"><span>Postal / ZIP code</span><input type="text" id="setPostal" autocomplete="postal-code"></label>
+            </div>
+            <label class="sx-f"><span>Street, building and apartment</span><input type="text" id="setAddress" autocomplete="street-address"></label>
+            <label class="sx-f"><span>Delivery notes (optional)</span><textarea id="setNotes" rows="3"></textarea></label>
+
+            <div class="sx-preview">
+              <span class="sx-preview-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+              <div><small>Your orders will be delivered to</small><b id="addrPreview">—</b></div>
+            </div>
+
+            <p class="auth-error" id="msgAddress"></p>
+            <button type="submit" class="set-btn">Save address</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== PAYMENT ===== -->
+      <section class="set-panel" id="tab-payment">
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Payment method</h2><p>Choose how you prefer to pay. You can change it at checkout.</p></header>
+          <form id="formPay">
+            <div class="sx-pays">
+              <label class="sx-pay"><input type="radio" name="pay" value="card" checked><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></i><b>Visa / Mastercard</b><small>Pay securely with your card from any country</small></span></label>
+              <label class="sx-pay"><input type="radio" name="pay" value="instapay"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><b>InstaPay</b><small>Instant bank transfer (Egypt)</small></span></label>
+              <label class="sx-pay"><input type="radio" name="pay" value="wallet_transfer"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></i><b>Mobile wallet</b><small>Vodafone Cash, Orange, Etisalat, WE Pay (Egypt)</small></span></label>
+            </div>
+            <p class="sx-note">For your safety, we never store card numbers. Card payments are handled securely by our payment provider at checkout.</p>
+            <p class="auth-error" id="msgPay"></p>
+            <button type="submit" class="set-btn">Save preference</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== NOTIFICATIONS ===== -->
+      <section class="set-panel" id="tab-notify">
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Notifications</h2><p>Choose which messages you would like to receive.</p></header>
+          <form id="formNotify">
+            <label class="sx-switch"><span><b>Order updates</b><small>Confirmation, shipping and delivery messages</small></span><input type="checkbox" id="setNotifyOrders" checked><i></i></label>
+            <label class="sx-switch"><span><b>Offers and new arrivals</b><small>Occasional news about collections and sales</small></span><input type="checkbox" id="setNotifyOffers"><i></i></label>
+            <label class="sx-switch"><span><b>WhatsApp messages</b><small>Receive order updates on WhatsApp</small></span><input type="checkbox" id="setNotifyWa" checked><i></i></label>
+            <p class="auth-error" id="msgNotify"></p>
+            <button type="submit" class="set-btn">Save preferences</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== ACCOUNT ===== -->
+      <section class="set-panel" id="tab-account">
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Language</h2><p>Choose the language of the website.</p></header>
+          <div class="sx-btns">
+            <button type="button" class="set-btn ghost" data-setlang="en">English</button>
+            <button type="button" class="set-btn ghost" data-setlang="ar">العربية</button>
+          </div>
+        </div>
+
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Sessions</h2><p>Sign out on this device, or on every device where you are logged in.</p></header>
+          <div class="sx-btns">
+            <button type="button" class="set-btn ghost" id="setLogout">Log out</button>
+            <button type="button" class="set-btn ghost" id="setLogoutAll">Log out from all devices</button>
+          </div>
+        </div>
+
+        <div class="sx-card">
+          <header class="sx-card-h"><h2>Your data</h2><p>Download a copy of the personal information we store about you.</p></header>
+          <button type="button" class="set-btn ghost" id="setExport">Download my data</button>
+        </div>
+
+        <div class="sx-card danger">
+          <header class="sx-card-h"><h2>Delete account</h2><p>Send a request to permanently delete your account and data. Our team will contact you to confirm.</p></header>
+          <p class="auth-error" id="msgDelete"></p>
+          <button type="button" class="set-btn danger" id="setDelete">Request account deletion</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </div>
+    <div id="contact">
+      <h4>Contact</h4>
+      <p>qayemhijab1@gmail.com</p>
+      <p>+201012185500</p>
+
+      <div class="social">
+        <a href="https://t.me/Qayem_hijab" target="_blank" rel="noopener" aria-label="Telegram">
+          <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/byqayem?knvt=MWpieGVyM3czdGF1ag==" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
+        </a>
+        <a href="https://wa.me/+201012185500" target="_blank" rel="noopener" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l1.9-5.5A8.4 8.4 0 1 1 21 11.5z"/><path d="M9 8.5s0 2 2 4 4 2 4 2l1.200-1.300-1.800-1.200-.9.800c-.8-.3-1.600-1.100-1.900-1.900l.8-.9L11.200 7.700 9 8.500z"/></svg>
+        </a>
+        <a href="https://www.facebook.com/share/1N1M6ScGbz/" target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+        <a href="https://www.tiktok.com/@qayem.hijab?_r=1&_t=ZS-9BcfdiC9KIm" target="_blank" rel="noopener" aria-label="TikTok">
+          <svg viewBox="0 0 24 24"><path d="M16 3v10.500a4.500 4.500 0 1 1-4.500-4.500"/><path d="M16 3c0 2.500 2 4.500 4.500 4.500"/></svg>
+        </a>
+      </div>
+    </div>
+    <p class="footer-copy">&copy; 2026 QAYEM. All rights reserved.</p>
+  </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+</html>
