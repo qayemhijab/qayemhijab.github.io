@@ -43,8 +43,40 @@ function escHtml(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+// stock is kept per colour: colour.stock = { "S": 3, "M": 5 }  (the key is "" when the product has no sizes)
+function colorStockObj(c) { return c && c.stock && typeof c.stock === "object" ? c.stock : null; }
+function colorLeft(c, size) {
+  const st = colorStockObj(c);
+  if (!st) return null;
+  if (size != null) return Number(st[size] || 0);
+  return Object.keys(st).reduce((a, k) => a + (Number(st[k]) || 0), 0);
+}
 function productInStock(p) {
+  if (p.colors && p.colors.some(c => colorStockObj(c))) return p.colors.some(c => colorLeft(c) > 0);
   return p.sizes && p.sizes.length ? p.sizes.some(s => Number(s.stock) > 0) : p.inStock !== false;
+}
+
+// the QAYEM watermark that is burned into every product photo when it is uploaded
+function qayemWatermark(ctx, w, h) {
+  const size = Math.max(18, Math.round(Math.min(w, h) / 9));
+  ctx.save();
+  ctx.font = "700 " + size + "px Georgia, 'Times New Roman', serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate(-Math.PI / 6);
+  const stepX = size * 5.2, stepY = size * 3.2, reach = Math.hypot(w, h);
+  ctx.lineWidth = Math.max(1, size / 14);
+  ctx.strokeStyle = "rgba(0,0,0,.22)";
+  ctx.fillStyle = "rgba(255,255,255,.34)";
+  let row = 0;
+  for (let y = -reach; y <= reach; y += stepY, row++) {
+    for (let x = -reach + (row % 2 ? stepX / 2 : 0); x <= reach; x += stepX) {
+      ctx.strokeText("QAYEM", x, y);
+      ctx.fillText("QAYEM", x, y);
+    }
+  }
+  ctx.restore();
 }
 function salePercent(p) {
   return p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
@@ -1123,7 +1155,9 @@ document.addEventListener("click", function (e) {
   const money = n => Number(n.toFixed(2)).toLocaleString("en-US") + " " + t("EGP");
 
   // how many are in stock for the chosen size
-  function stockOf(p, size) {
+  function stockOf(p, size, color) {
+    const cc = p.colors.find(x => x.name === color);
+    if (colorStockObj(cc)) return Number(colorStockObj(cc)[size || ""] || 0);
     if (!size || !p.sizes.length) return 99;
     const x = p.sizes.find(s => s.size === size);
     return x ? Number(x.stock) : 0;
@@ -1145,7 +1179,7 @@ document.addEventListener("click", function (e) {
         r.item.size ? t("Size") + ": " + t(r.item.size) : "",
         r.item.color ? t("Color") + ": " + r.item.color : ""
       ].filter(Boolean).map(escHtml).join(" · ");
-      const max = stockOf(p, r.item.size);
+      const max = stockOf(p, r.item.size, r.item.color);
       return `
         <article class="bag-item" data-i="${r.i}">
           <div class="bag-img">${pic}</div>
@@ -2134,7 +2168,9 @@ function countryLabel(c) {
         const c = document.createElement("canvas");
         c.width = Math.round(img.width * k);
         c.height = Math.round(img.height * k);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0, c.width, c.height);
+        qayemWatermark(g, c.width, c.height);
         URL.revokeObjectURL(url);
         c.toBlob(b => b ? resolve(b) : reject(new Error("Could not read the photo")), "image/jpeg", 0.85);
       };
@@ -2217,6 +2253,18 @@ function countryLabel(c) {
   drawGallery();
 
   // ----- colors -----
+  // the sizes picked for this product ("" when it has no sizes): every colour gets one quantity per key
+  function stockKeys() {
+    const base = $("pCategory").value === "kids" ? KIDS : ADULT;
+    const list = base.concat(Object.keys(sz).filter(s => !base.includes(s)));
+    const k = list.filter(s => s in sz);
+    return k.length ? k : [""];
+  }
+  function cstockHtml(c) {
+    return '<div class="px-cstock"><small>Stock for this color</small>' + stockKeys().map(k =>
+      '<label class="px-st"><span>' + esc(k || "Qty") + '</span><input type="number" min="0" step="1" data-cstock="' + esc(k) + '" value="' + ((c.stock && Number(c.stock[k])) || 0) + '"></label>').join("") + "</div>";
+  }
+
   function drawColors() {
     $("pxColors").innerHTML = colors.map((c, i) =>
       '<div class="px-color" data-i="' + i + '">' +
@@ -2229,17 +2277,26 @@ function countryLabel(c) {
           c.urls.map((u, j) => '<span class="px-ph"><img src="' + esc(u) + '" alt=""><b data-rm-url="' + i + ":" + j + '">&times;</b></span>').join("") +
           c.files.map((f, j) => '<span class="px-ph"><img src="' + esc(f.preview) + '" alt=""><b data-rm-file="' + i + ":" + j + '">&times;</b></span>').join("") +
           '<label class="px-add">+<input type="file" accept="image/*" multiple hidden data-add-photo="' + i + '"></label>' +
-        "</div>" +
+        "</div>" + cstockHtml(c) +
       "</div>").join("");
   }
 
   $("pxAddColor").addEventListener("click", function () {
-    colors.push({ name: "", hex: "#173F35", urls: [], files: [] });
+    const st = {};
+    stockKeys().forEach(k => { st[k] = 10; });
+    colors.push({ name: "", hex: "#173F35", urls: [], files: [], stock: st });
     drawColors();
+    drawSizes();
   });
 
   $("pxColors").addEventListener("input", function (e) {
     const row = e.target.closest(".px-color");
+    if (row && e.target.dataset.cstock !== undefined) {
+      const cc = colors[row.dataset.i];
+      cc.stock = cc.stock || {};
+      cc.stock[e.target.dataset.cstock] = Math.max(0, parseInt(e.target.value, 10) || 0);
+      return;
+    }
     if (row && e.target.dataset.k) colors[row.dataset.i][e.target.dataset.k] = e.target.value;
   });
 
@@ -2261,6 +2318,7 @@ function countryLabel(c) {
     if (ru) { const a = ru.dataset.rmUrl.split(":"); colors[a[0]].urls.splice(Number(a[1]), 1); }
     if (rf) { const a = rf.dataset.rmFile.split(":"); colors[a[0]].files.splice(Number(a[1]), 1); }
     if (rc || ru || rf) drawColors();
+    if (rc) drawSizes();
   });
 
   // ----- sizes -----
@@ -2270,7 +2328,9 @@ function countryLabel(c) {
     $("pxChips").innerHTML = list.map(s =>
       '<button type="button" class="px-chip' + (s in sz ? " on" : "") + '" data-size="' + esc(s) + '">' + esc(s) + "</button>").join("");
     const keys = list.filter(s => s in sz);
-    $("pxStock").innerHTML = keys.length
+    $("pxStock").innerHTML = colors.length
+      ? '<p class="px-hint">With colors, the stock is set inside each color above (one quantity per size).</p>'
+      : keys.length
       ? keys.map(s => '<label class="px-st"><span>' + esc(s) + '</span><input type="number" min="0" step="1" data-stock="' + esc(s) + '" value="' + sz[s] + '"><small>in stock</small></label>').join("")
       : '<p class="px-hint">Pick the sizes this product comes in. Leave empty if it has no sizes.</p>';
   }
@@ -2280,7 +2340,9 @@ function countryLabel(c) {
     if (!b) return;
     const s = b.dataset.size;
     if (s in sz) delete sz[s]; else sz[s] = 10;
+    colors.forEach(c => { c.stock = c.stock || {}; if (s in sz) { if (!(s in c.stock)) c.stock[s] = 10; } });
     drawSizes();
+    drawColors();
   });
 
   $("pxStock").addEventListener("input", function (e) {
@@ -2288,7 +2350,7 @@ function countryLabel(c) {
     if (i) sz[i.dataset.stock] = Math.max(0, parseInt(i.value, 10) || 0);
   });
 
-  $("pCategory").addEventListener("change", drawSizes);
+  $("pCategory").addEventListener("change", function () { drawSizes(); drawColors(); });
 
   // ----- used by the product form below -----
   window.pxExtra = {
@@ -2305,9 +2367,17 @@ function countryLabel(c) {
       $("pxSku").value = p.sku || "";
       $("pxOld").value = p.old_price || "";
       $("pxNew").checked = !!p.is_new;
-      colors = (p.colors || []).map(c => ({ name: c.name || "", hex: c.hex || "#000000", urls: (c.images || []).slice(), files: [] }));
+      colors = (p.colors || []).map(c => ({ name: c.name || "", hex: c.hex || "#000000", urls: (c.images || []).slice(), files: [],
+        stock: c.stock && typeof c.stock === "object" ? Object.assign({}, c.stock) : null }));
       sz = {};
       (p.sizes || []).forEach(s => { sz[s.size] = Number(s.stock) || 0; });
+      // older products had one stock per size: the whole stock moves to the first color, the owner then splits it
+      colors.forEach((c, i) => {
+        if (c.stock) return;
+        c.stock = {};
+        const ks = Object.keys(sz).length ? Object.keys(sz) : [""];
+        ks.forEach(k => { c.stock[k] = k === "" ? 10 : (i === 0 ? sz[k] : 0); });
+      });
       gal = { urls: (p.gallery || []).slice(), files: [] }; drawGallery();
       drawColors(); drawSizes(); updateSale();
     },
@@ -2322,6 +2392,7 @@ function countryLabel(c) {
     },
     read: async function () {
       const out = [];
+      const keys = stockKeys();
       for (const c of colors) {
         const images = c.urls.slice();
         for (const f of c.files) {
@@ -2331,11 +2402,16 @@ function countryLabel(c) {
           if (up.error) throw up.error;
           images.push(db.storage.from("products").getPublicUrl(path).data.publicUrl);
         }
-        out.push({ name: c.name.trim(), hex: c.hex, images: images });
+        const stock = {};
+        keys.forEach(k => { stock[k] = Math.max(0, parseInt((c.stock || {})[k], 10) || 0); });
+        out.push({ name: c.name.trim(), hex: c.hex, images: images, stock: stock });
       }
       const gallery = gal.urls.slice();
       for (const f of gal.files) gallery.push(await uploadPhoto(f.file));
-      const sizes = Object.keys(sz).map(s => ({ size: s, stock: Math.max(0, parseInt(sz[s], 10) || 0) }));
+      // with colors, each size total is the sum of that size over all colors
+      const sizes = out.length
+        ? keys.filter(k => k !== "").map(s => ({ size: s, stock: out.reduce((a, c) => a + (c.stock[s] || 0), 0) }))
+        : Object.keys(sz).map(s => ({ size: s, stock: Math.max(0, parseInt(sz[s], 10) || 0) }));
       const res = {
         sku: $("pxSku").value.trim() || null,
         old_price: parseFloat($("pxOld").value) || null,
@@ -2345,6 +2421,7 @@ function countryLabel(c) {
         gallery: gallery
       };
       if (sizes.length) res.in_stock = sizes.some(s => s.stock > 0);
+      else if (out.length) res.in_stock = out.some(c => (c.stock[""] || 0) > 0);
       return res;
     }
   };
@@ -2405,7 +2482,9 @@ function countryLabel(c) {
         const c = document.createElement("canvas");
         c.width = Math.round(img.width * k);
         c.height = Math.round(img.height * k);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0, c.width, c.height);
+        qayemWatermark(g, c.width, c.height);
         URL.revokeObjectURL(url);
         c.toBlob(b => b ? resolve(b) : reject(new Error("Could not read the photo")), "image/jpeg", 0.85);
       };
@@ -3230,8 +3309,19 @@ function countryLabel(c) {
 
   let p = null, ci = -1, size = "", qty = 1, shot = 0, inited = false, loaded = false;
 
-  const stockOf = s => { const x = p.sizes.find(z => z.size === s); return x ? Number(x.stock) : 0; };
-  const maxQty = () => (p.sizes.length && size) ? Math.max(1, Math.min(stockOf(size), 10)) : 10;
+  const stockOf = s => {
+    const cc = p.colors[ci];
+    if (colorStockObj(cc)) return Number(colorStockObj(cc)[s || ""] || 0);
+    const x = p.sizes.find(z => z.size === s);
+    return x ? Number(x.stock) : 0;
+  };
+  const maxQty = () => {
+    if (colorStockObj(p.colors[ci])) {
+      if (p.sizes.length && !size) return 10;
+      return Math.max(1, Math.min(stockOf(p.sizes.length ? size : ""), 10));
+    }
+    return (p.sizes.length && size) ? Math.max(1, Math.min(stockOf(size), 10)) : 10;
+  };
 
   // the photos shown: the chosen color's photos first, then the shared ones
   function images() {
@@ -3261,13 +3351,15 @@ function countryLabel(c) {
     const name = (ar && p.nameAr) || p.name;
     const desc = (ar && p.descriptionAr) || p.description || "";
     const sale = salePercent(p);
-    const inStock = productInStock(p);
+    const c0 = p.colors[ci];
+    const inStock = colorStockObj(c0) ? colorLeft(c0) > 0 : productInStock(p);
     const imgs = images();
     shot = Math.min(shot, Math.max(imgs.length - 1, 0));
     const c = p.colors[ci];
     const cat = labels[p.category] || ["Shop", "index.html"];
-    const left = size ? stockOf(size) : 0;
-    const low = size && left > 0 && left <= 3 ? (ar ? "بقي " + left + " فقط" : "Only " + left + " left") : "";
+    const left = p.sizes.length ? (size ? stockOf(size) : 0) : (colorStockObj(c0) ? stockOf("") : 0);
+
+    const low = (size || (!p.sizes.length && colorStockObj(c0))) && left > 0 && left <= 3 ? (ar ? "بقي " + left + " فقط" : "Only " + left + " left") : "";
     const fav = isFav(Number(p.id));
 
     const thumbs = imgs.length > 1
@@ -3281,7 +3373,7 @@ function countryLabel(c) {
       ? '<div class="pp-block"><div class="pp-label">' + t("Color") + ": <b>" + esc(c ? c.name : "") + '</b></div><div class="pp-swatches">' +
         p.colors.map(function (x, i) {
           const pic = Array.isArray(x.images) && x.images[0];
-          return '<button type="button" class="pp-swatch' + (i === ci ? " on" : "") + '" data-color="' + i + '" title="' + esc(x.name) + '">' +
+          return '<button type="button" class="pp-swatch' + (i === ci ? " on" : "") + (colorLeft(x) === 0 ? " out" : "") + '" data-color="' + i + '" title="' + esc(x.name) + '">' +
             (pic ? '<img src="' + esc(pic) + '" alt="">' : '<i style="background:' + safeHex(x.hex) + '"></i>') + "</button>";
         }).join("") + "</div></div>"
       : "";
@@ -3289,7 +3381,7 @@ function countryLabel(c) {
     const sizesHtml = p.sizes.length
       ? '<div class="pp-block" id="ppSizes"><div class="pp-label">' + t("Size") + ": <b>" + esc(size ? t(size) : "") + '</b></div><div class="pp-sizes">' +
         p.sizes.map(function (s) {
-          const out = Number(s.stock) <= 0;
+          const out = stockOf(s.size) <= 0;
           return '<button type="button" class="pp-size' + (s.size === size ? " on" : "") + (out ? " out" : "") + '" data-size="' + esc(s.size) + '"' + (out ? " disabled" : "") + ">" + esc(t(s.size)) + "</button>";
         }).join("") + "</div></div>"
       : "";
@@ -3424,7 +3516,7 @@ function countryLabel(c) {
     if ((b = el.closest("[data-shot]"))) { shot = Number(b.dataset.shot); setShot(); return; }
     if ((b = el.closest("[data-arrow]"))) { step(Number(b.dataset.arrow)); return; }
     if (el.closest("[data-zoom]")) { lightbox(images()[shot]); return; }
-    if ((b = el.closest("[data-color]"))) { ci = Number(b.dataset.color); shot = 0; render(); return; }
+    if ((b = el.closest("[data-color]"))) { ci = Number(b.dataset.color); shot = 0; if (size && stockOf(size) <= 0) size = ""; qty = Math.min(qty, maxQty()) || 1; render(); return; }
     if ((b = el.closest("[data-size]"))) { size = b.dataset.size; qty = Math.min(qty, maxQty()) || 1; render(); return; }
     if ((b = el.closest("[data-q]"))) { qty = Math.max(1, Math.min(maxQty(), qty + Number(b.dataset.q))); render(); return; }
     if (el.closest("#ppAdd")) { add(false); return; }
@@ -3912,3 +4004,14 @@ document.addEventListener("click", function (e) {
 
 
 loadProducts();
+
+/* ===== product photo protection (a deterrent only) + small styles for per-colour stock ===== */
+(function () {
+  const st = document.createElement("style");
+  st.textContent = "img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}" +
+    ".pp-swatch.out{opacity:.45}" +
+    ".px-cstock{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.px-cstock small{width:100%;opacity:.7}";
+  document.head.appendChild(st);
+  document.addEventListener("contextmenu", function (e) { if (e.target.tagName === "IMG") e.preventDefault(); });
+  document.addEventListener("dragstart", function (e) { if (e.target.tagName === "IMG") e.preventDefault(); });
+})();
